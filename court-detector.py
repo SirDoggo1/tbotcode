@@ -20,7 +20,7 @@ then we are good yipee
 we expect the points in certian positiions so just correct 
 
 
-
+j 
 """
 
 
@@ -30,7 +30,7 @@ tennis_court_lines=[]
 tennis_court_points = [
     (0, 0),
     (0, 1.37),
-    # (0, 5.485),
+    # (0, 5.485),       center service
     (0, 9.6),
     (0, 10.97),
     (5.48, 0),
@@ -45,7 +45,7 @@ tennis_court_points = [
     (18.29, 10.97),
     (23.77, 0),
     (23.77, 1.37),
-    # (23.77, 5.485),
+    # (23.77, 5.485),   center service
     (23.77, 9.6),
     (23.77, 10.97)
 ]
@@ -212,7 +212,6 @@ def cluster_points(points, threshold=5):
           if np.hypot(pt[0] - points[j][0], pt[1] - points[j][1]) < threshold:
               cluster.append(points[j])
               used[j] = True
-      # Average the cluster
       cluster = np.array(cluster)
       mean_pt = np.mean(cluster, axis=0)
       clustered.append(mean_pt)
@@ -316,7 +315,7 @@ while True:
     #attempt to extend lines
     for l in lines_array:
         if USE_MERGED:
-            l.bidirectional_extend(length=MERGE_THRESHOLD)
+          l.bidirectional_extend(length=MERGE_THRESHOLD)
         else:
           l.bidirectional_extend(modifier=20)
 
@@ -403,36 +402,19 @@ while True:
     perspective_points = np.array(perspective_points)
     perspective_points = cluster_points(perspective_points, threshold=10)
 
-
-
-
-
-
-
-
-
     #draw lines
     for l in lines_array:
-
-      cv2.line(frame, (int(l.x1), int(l.y1)), (int(l.x2), int(l.y2)), (0, 0, 255), 2)
-
-
-
-
-      
+      cv2.line(frame, (int(l.x1), int(l.y1)), (int(l.x2), int(l.y2)), (0, 0, 255), 2)      
       
     i=1
     for pt in perspective_points:
         cv2.circle(frame, (int(pt[0]), int(pt[1])), 6, (255, 0, 0), -1)
         cv2.putText(frame, str(i), (int(pt[0]), int(pt[1])), cv2.FONT_HERSHEY_SIMPLEX, 2, (220,220,220), 2)
         i+=1
-    #draw temporary lines
-    # for l in lines_array:
-    #     cv2.line(frame, (int(l.temp_x1), int(l.temp_y1)), (int(l.temp_x2), int(l.temp_y2)), (0, 255, 0), 1)
+
     frame = cv2.resize(frame, (1280//2, 960//2))
 
     cv2.imshow('white finder', frame)
-    # break
 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
