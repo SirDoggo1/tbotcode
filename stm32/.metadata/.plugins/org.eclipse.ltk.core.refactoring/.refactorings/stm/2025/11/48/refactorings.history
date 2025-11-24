@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;stm/tbot_stm.ioc&apos; to &apos;stm.ioc&apos;" description="Rename resource &apos;tbot_stm.ioc&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="tbot_stm.ioc" name="stm.ioc" stamp="1763965460603" updateReferences="true"/>
+</session>

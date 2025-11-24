@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<item key="replaceBarOpen" value="true"/>
+	<list key="searchhistory">
+		<item value="pack "/>
+		<item value="pack"/>
+		<item value="rx_data"/>
+		<item value="parse"/>
+		<item value="hal_uart_re"/>
+		<item value="rx_buff"/>
+		<item value="calc_checksum"/>
+		<item value="recie"/>
+		<item value="Pose"/>
+		<item value="TIM10"/>
+		<item value="hal_tim_msppost"/>
+		<item value="for"/>
+	</list>
+	<list key="replacehistory">
+		<item value="Packet"/>
+	</list>
+</section>

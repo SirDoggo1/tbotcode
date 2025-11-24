@@ -1,7 +1,0 @@
-train: C:/Users/jasper/Desktop/code/tennis bot/train/images
-val: C:/Users/jasper/Desktop/code/tennis bot/valid/images
-test: C:/Users/jasper/Desktop/code/tennis bot/test/images
-
-nc: 1
-names: ['Tennis-Ball']
-
