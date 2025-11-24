@@ -1,16 +1,10 @@
-22:41:44 **** Incremental Build of configuration Debug for project stm ****
+23:04:44 **** Incremental Build of configuration Debug for project stm ****
 make -j12 all 
-arm-none-eabi-g++ -o "stm.elf" @"objects.list"   -mcpu=cortex-m4 -T"C:\Users\jasper\Desktop\code\tbot-r1\stm32\stm\STM32F401RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="stm.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -lstdc++ -lsupc++ -Wl,--end-group
-Finished building target: stm.elf
- 
 arm-none-eabi-size  stm.elf 
-arm-none-eabi-objdump -h -S stm.elf  > "stm.list"
    text	   data	    bss	    dec	    hex	filename
   19612	     24	   2168	  21804	   552c	stm.elf
 Finished building: default.size.stdout
  
-Finished building: stm.list
- 
 
-22:41:44 Build Finished. 0 errors, 0 warnings. (took 711ms)
+23:04:44 Build Finished. 0 errors, 0 warnings. (took 357ms)
 

@@ -3,6 +3,7 @@ import serial.tools.list_ports
 import serial
 import struct
 import time
+import controller
 
 
 
@@ -76,17 +77,17 @@ def read_packet():
 def send():
     while True:
         try:
-            send_packet(0, 0, 140.0, 0, 0, 0, True, False, False)
-
+            send_packet(0, 0, controller.state.lefty+80, 0, 0, 0, True, False, False)
+    
         except Exception as e:
             print("Error:", e)
 
-        time.sleep(1)
-        try:
-            send_packet (0, 0, 0, 0, 0, 0, False, True, False)
-        except Exception as e:
-            print("Error:", e)
-        time.sleep(1)
+        # time.sleep(1)
+        # try:
+        #     send_packet (0, 0, 0, 0, 0, 0, False, True, False)
+        # except Exception as e:
+        #     print("Error:", e)
+        # time.sleep(1)
 
 def receive():
     while True:
