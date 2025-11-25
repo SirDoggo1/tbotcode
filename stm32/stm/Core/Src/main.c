@@ -1,16 +1,4 @@
 /* USER CODE BEGIN Header */
-/*
- * PORTS USED:
- * d2
- * d3
- * d6
- * d7
- * d8
- * d9
- * d11
- * d13
- */
-
 
 
 /* USER CODE END Header */
@@ -78,7 +66,59 @@ typedef struct {
     float x;
     float y;
     float theta;
-} TelemPacket;
+} TXPacket;  //telemetry: current pose
+
+typedef struct {
+    float x;
+    float y;
+    float theta;
+    float left;
+    float right;
+    float slide;
+    uint8_t door;
+    uint8_t intakeOn;
+    uint8_t intakeReverse;
+} RXPacket; //recieves mcl stuff and the controller state
+
+
+typedef struct {
+    TIM_HandleTypeDef *dir_htim;
+    uint32_t dir_channel;
+    TIM_HandleTypeDef *pwm_htim;
+    uint32_t pwm_channel;
+} Motor;
+
+typedef struct {
+	TIM_HandleTypeDef *htim;
+	uint32_t channel;
+} Servo;
+
+
+Motor dtLeft = {
+    .dir_htim = &htim1,
+    .dir_channel = TIM_CHANNEL_1,
+    .pwm_htim = &htim2,
+    .pwm_channel = TIM_CHANNEL_3
+};
+Motor dtRight = {
+    .dir_htim = &htim1,
+    .dir_channel = TIM_CHANNEL_3,
+    .pwm_htim = &htim2,
+    .pwm_channel = TIM_CHANNEL_2
+};
+Motor intake = {};
+Motor slide = {};
+
+Servo door = {
+	.htim = &htim10,
+	.channel = TIM_CHANNEL_1
+};
+
+uint8_t rx_data[30]; //recieved raw data
+
+RXPacket rx_packet; //recieved parsed data (yeah ik the names are mixed up ignore pls)
+
+TXPacket tx_packet = {0, 0, 67};  //telemetry
 
 
 
@@ -91,35 +131,21 @@ uint8_t calc_checksum(uint8_t* payload, size_t length) {
 }
 
 
-typedef struct {
-    float x;
-    float y;
-    float theta;
-    float left;
-    float right;
-    float slide;
-    uint8_t door;
-    uint8_t intakeOn;
-    uint8_t intakeReverse;
-} Packet;
-
-
-int parse_Packet(uint8_t* buffer, Packet* packet) {
-    if (buffer[0] != START_BYTE) return 0;   // start byte check
-    if (buffer[1] != TYPE_BYTE) return 0;    // type byte check
+int parse_packet(uint8_t* buffer, RXPacket* packet) {
+    if (buffer[0] != START_BYTE) return 0;
+    if (buffer[1] != TYPE_BYTE) return 0;
 
     uint8_t* payload = &buffer[2];
-    uint8_t checksum = buffer[29];       // last byte
+    uint8_t checksum = buffer[29];
 
-    if (calc_checksum(payload, 27) != checksum) return 0; // checksum fail
+    if (calc_checksum(payload, 27) != checksum) return 0;
 
-    // Copy payload into struct
-    memcpy(&(packet->x),       payload,     4);   // x
-    memcpy(&(packet->y),       payload + 4, 4);   // y
-    memcpy(&(packet->theta),   payload + 8, 4);   // theta
-    memcpy(&(packet->left),    payload +12, 4);   // left
-    memcpy(&(packet->right),   payload +16, 4);   // right
-    memcpy(&(packet->slide),   payload +20, 4);   // slide
+    memcpy(&(packet->x),       payload,     4);
+    memcpy(&(packet->y),       payload + 4, 4);
+    memcpy(&(packet->theta),   payload + 8, 4);
+    memcpy(&(packet->left),    payload +12, 4);
+    memcpy(&(packet->right),   payload +16, 4);
+    memcpy(&(packet->slide),   payload +20, 4);
     packet->door          = payload[24];
     packet->intakeOn      = payload[25];
     packet->intakeReverse = payload[26];
@@ -128,7 +154,7 @@ int parse_Packet(uint8_t* buffer, Packet* packet) {
 }
 
 
-void send_Packet(TelemPacket* Packet) {
+void send_packet(TXPacket* Packet) {
     uint8_t packet[15];
     packet[0] = 0xAA;
     packet[1] = 0x02;
@@ -146,16 +172,8 @@ void send_Packet(TelemPacket* Packet) {
 }
 
 
-typedef struct {
-    TIM_HandleTypeDef *dir_htim;
-    uint32_t dir_channel;
-    TIM_HandleTypeDef *pwm_htim;
-    uint32_t pwm_channel;
-} Motor;
 
-
-
-void set_motor_speed(Motor *m, int speed) {
+void set_motor(Motor *m, int speed) {
     if (speed >= 0) {
         __HAL_TIM_SET_COMPARE(m->dir_htim, m->dir_channel, m->pwm_htim->Init.Period + 1);
     } else {
@@ -171,69 +189,37 @@ void set_motor_speed(Motor *m, int speed) {
 
 
 
-void set_servo(TIM_HandleTypeDef *htim, uint32_t channel, uint8_t angle) {
+void set_servo(Servo *servo, uint8_t angle) {
 	uint32_t pulse_length = 210 + (angle*(1050-210)/180);
-	__HAL_TIM_SET_COMPARE(htim, channel, pulse_length);
+	__HAL_TIM_SET_COMPARE(servo->htim, servo->channel, pulse_length);
 }
 
-typedef struct {
-    TIM_HandleTypeDef *htim[6];
-    uint32_t channel[6];
-} Receiver;
 
 
-Motor dtLeft = {
-    .dir_htim = &htim1,
-    .dir_channel = TIM_CHANNEL_1,
-    .pwm_htim = &htim2,
-    .pwm_channel = TIM_CHANNEL_3
-};
-
-
-Motor dtRight = {
-    .dir_htim = &htim1,
-    .dir_channel = TIM_CHANNEL_3,
-    .pwm_htim = &htim2,
-    .pwm_channel = TIM_CHANNEL_2
-};
-uint32_t start, end;
-
-
-
-
-TelemPacket pack = {0, 0, 67};
-
-Packet received_packet;
-
-
-uint8_t rx_data[30];
-
-//
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 
 	if (huart->Instance == USART2) {
 
 		HAL_UART_Receive_DMA(&huart2, rx_data, 30);
 
-		if (parse_Packet(rx_data, &received_packet)) {
-		set_servo(&htim10, TIM_CHANNEL_1, received_packet.theta);
+		if (parse_packet(rx_data, &rx_packet)) {
 
 
-		send_Packet(&pack);
+		send_packet(&tx_packet);
 		}
 
 	}
 }
 
+
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-    if (huart->Instance == USART2)  // Make sure it’s the correct UART
+    if (huart->Instance == USART2)
     {
         HAL_UART_Receive_DMA(&huart2, rx_data, 30);
-
-
     }
 }
+
 
 
 
@@ -290,7 +276,6 @@ int main(void)
   HAL_UART_Receive_DMA(&huart2, rx_data, 30);
 
 
-//  Packet transmit_ts = {1.0f, 2.0f, 3.0f};
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -300,26 +285,10 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  start = HAL_GetTick();
-//	  read_Packet(&received_packet);
-	  end = HAL_GetTick();
+	set_servo(&door, rx_packet.theta);
 
-
-//	  TelemPacket pack = {0, 0, end-start};
-//
-//	  send_Packet(&pack);
-
-
-
-
-
-
-
-
-//	set_motor_speed(&dtRight, -50);
-//	set_motor_speed(&dtLeft, -50);
-//
-//	set_servo(&htim10, TIM_CHANNEL_1, 70);
+	set_motor(&dtLeft, rx_packet.left);
+	set_motor(&dtRight, rx_packet.right);
   }
 
   /* USER CODE END 3 */

@@ -1,10 +1,10 @@
-23:04:44 **** Incremental Build of configuration Debug for project stm ****
+21:30:18 **** Incremental Build of configuration Debug for project stm ****
 make -j12 all 
 arm-none-eabi-size  stm.elf 
    text	   data	    bss	    dec	    hex	filename
-  19612	     24	   2168	  21804	   552c	stm.elf
+  19596	     32	   2160	  21788	   551c	stm.elf
 Finished building: default.size.stdout
  
 
-23:04:44 Build Finished. 0 errors, 0 warnings. (took 357ms)
+21:30:18 Build Finished. 0 errors, 0 warnings. (took 199ms)
 
